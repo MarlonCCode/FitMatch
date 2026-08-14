@@ -1,0 +1,266 @@
+@import 'tailwindcss';
+
+/*
+ * FitMatch design tokens.
+ *
+ * Dark is the primary surface — it makes the exercise animations, which are the
+ * app's main visual element, read as the brightest thing on screen. Light mode
+ * is a full peer, not an afterthought.
+ *
+ * Theming works by redefining the same semantic variables under `.dark`, so
+ * every component references roles (`--color-surface`) rather than raw colours.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Brand — a warm lime against deep slate. Energetic without being neon. */
+  --color-brand-50: #f2fbe6;
+  --color-brand-100: #e2f6c6;
+  --color-brand-200: #c8ed93;
+  --color-brand-300: #a9e055;
+  --color-brand-400: #8ecf28;
+  --color-brand-500: #74b012;
+  --color-brand-600: #598c0b;
+  --color-brand-700: #446a0e;
+  --color-brand-800: #385411;
+  --color-brand-900: #2f4713;
+
+  /* Score bands */
+  --color-score-excellent: #4ade80;
+  --color-score-strong: #a3e635;
+  --color-score-good: #facc15;
+  --color-score-fair: #fb923c;
+  --color-score-low: #94a3b8;
+
+  --font-sans: 'Inter var', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-card: 1.125rem;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-scale-in: scale-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+/* ── Semantic surface tokens ─────────────────────────────────────── */
+
+@layer base {
+  :root {
+    --color-canvas: #f6f7f5;
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;
+    --color-surface-sunken: #eef0ec;
+    --color-border: #e0e3dd;
+    --color-border-strong: #c9cec4;
+    --color-text: #14181c;
+    --color-text-muted: #5b6470;
+    --color-text-faint: #8a93a0;
+    --color-accent: var(--color-brand-600);
+    --color-accent-contrast: #ffffff;
+    /*
+     * The exercise art is line drawing on a white background, so it needs a
+     * light plate to sit on in BOTH themes. In dark mode the plate is dimmed
+     * and the image brightness reduced, so the panel reads as a deliberate
+     * light surface rather than a glaring white hole in the layout.
+     */
+    --media-plate: #ffffff;
+    --media-brightness: 1;
+    /*
+     * Single source of truth for the sticky header's height. The header sets
+     * it as an explicit height and sticky elements below it offset by the same
+     * value, so the two can't drift apart and leak content through a gap.
+     */
+    --app-header-height: 3.75rem;
+    --shadow-card: 0 1px 2px rgb(20 24 28 / 0.05), 0 8px 24px -12px rgb(20 24 28 / 0.14);
+    --shadow-lifted: 0 2px 4px rgb(20 24 28 / 0.06), 0 20px 40px -20px rgb(20 24 28 / 0.28);
+  }
+
+  .dark {
+    --color-canvas: #0b0f14;
+    --color-surface: #131920;
+    --color-surface-raised: #1a212a;
+    --color-surface-sunken: #0e141a;
+    --color-border: #232c36;
+    --color-border-strong: #35414e;
+    --color-text: #eef2f6;
+    --color-text-muted: #9aa7b5;
+    --color-text-faint: #6b7889;
+    --color-accent: var(--color-brand-300);
+    --color-accent-contrast: #101408;
+    --media-plate: #d9dee3;
+    --media-brightness: 0.86;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-lifted: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 48px -24px rgb(0 0 0 / 0.8);
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    /*
+     * Deliberately NOT `scroll-behavior: smooth`. Declared globally it also
+     * animates programmatic scrolls — including the scroll reset on route
+     * change — so a navigation would visibly glide from the old position
+     * instead of starting at the top, and fast scroll gestures felt as though
+     * they wouldn't reach the end of a long page.
+     */
+  }
+
+  /* Anchor targets clear the sticky header rather than hiding beneath it. */
+  :target {
+    scroll-margin-top: calc(var(--app-header-height) + 1rem);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Room for the fixed mobile tab bar. */
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Visible, consistent focus for keyboard users across every control. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  /* Respect a user's reduced-motion setting throughout. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  ::selection {
+    background: var(--color-brand-300);
+    color: #101408;
+  }
+}
+
+/* ── Component primitives ────────────────────────────────────────── */
+
+@layer components {
+  .surface {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .surface-raised {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  /* Scrollable filter rails without a visible scrollbar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Skeleton shimmer for loading states. */
+  .skeleton {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-surface-sunken) 25%,
+      var(--color-border) 37%,
+      var(--color-surface-sunken) 63%
+    );
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+}
+
+@layer utilities {
+  .text-muted {
+    color: var(--color-text-muted);
+  }
+  .text-faint {
+    color: var(--color-text-faint);
+  }
+  .bg-canvas {
+    background-color: var(--color-canvas);
+  }
+  .bg-surface {
+    background-color: var(--color-surface);
+  }
+  .bg-surface-raised {
+    background-color: var(--color-surface-raised);
+  }
+  .bg-surface-sunken {
+    background-color: var(--color-surface-sunken);
+  }
+  .border-default {
+    border-color: var(--color-border);
+  }
+  .border-strong {
+    border-color: var(--color-border-strong);
+  }
+  .text-accent {
+    color: var(--color-accent);
+  }
+  .bg-accent {
+    background-color: var(--color-accent);
+  }
+  .shadow-lifted {
+    box-shadow: var(--shadow-lifted);
+  }
+
+  /* Keeps a heading readable over an exercise animation. */
+  .over-media {
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+  }
+}
