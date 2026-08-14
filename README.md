@@ -53,6 +53,7 @@ Other commands:
 | `npm run test:coverage` | Coverage report |
 | `npm run typecheck` | `tsc -b --noEmit` |
 | `npm run build` | Typecheck + production build |
+| `npm run vercel-build` | `data:fetch` + `data:build` + `build` — the deploy entry point |
 | `npm run preview` | Serve the production build |
 | `npm run lint` | oxlint |
 
@@ -579,6 +580,29 @@ FitMatch does not adapt them to your logged performance beyond the progression s
 
 **Media is ~137 MB.** Cached lazily rather than precached, so the first view of an exercise needs
 its file. The app shell and catalogue work offline immediately.
+
+---
+
+## Deployment
+
+The host must run **`npm run vercel-build`**, not `npm run build`. Because `public/media/` is
+gitignored, a plain `vite build` produces a deployment with no media at all and every exercise
+image 404s — the dataset has to be fetched and normalised on the build machine first.
+
+`vercel.json` pins this:
+
+| Key | Why |
+| --- | --- |
+| `buildCommand` | Runs `data:fetch` + `data:build` before `vite build`. Set here rather than in the dashboard so the repo is the source of truth. |
+| `rewrites` | Serves `index.html` for unmatched paths, so React Router deep links (`/discover`, `/plan/…`) survive a refresh or a shared link. Vercel checks the filesystem first, so real assets are unaffected. |
+| `headers` | Immutable year-long caching for `/media/*`; the filenames are content-addressed upstream. |
+
+Consequences worth knowing:
+
+- Builds clone ~150 MB from upstream, adding roughly a minute.
+- The deployment carries ~139 MB of static assets across ~2,650 files.
+- Deploying this way serves Gym visual's media from your own domain — see the licensing section
+  below before making a deployment public.
 
 ---
 
