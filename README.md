@@ -594,7 +594,7 @@ image 404s — the dataset has to be fetched and normalised on the build machine
 | Key | Why |
 | --- | --- |
 | `buildCommand` | Runs `data:fetch` + `data:build` before `vite build`. Set here rather than in the dashboard so the repo is the source of truth. |
-| `rewrites` | Serves `index.html` for unmatched paths, so React Router deep links (`/discover`, `/plan/…`) survive a refresh or a shared link. Vercel checks the filesystem first, so real assets are unaffected. |
+| `rewrites` | Serves `index.html` for unmatched paths, so React Router deep links (`/discover`, `/plan/…`) survive a refresh or a shared link. `/media/` and `/assets/` are excluded by negative lookahead: a genuinely missing file there must 404 rather than resolve to HTML, or the service worker's `CacheFirst` media rule would cache that HTML under an `immutable` header. |
 | `headers` | Immutable year-long caching for `/media/*`; the filenames are content-addressed upstream. |
 
 Consequences worth knowing:
